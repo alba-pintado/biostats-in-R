@@ -7,6 +7,8 @@ output:
     code_folding: none
 ---
 
+<img class="hero-banner" src="img/banner.png" alt="Workflow overview">
+
 <div class="hero">
 <img class="doodle" src="img/dna.svg" style="right:10px; top:-90px; width:70px; transform:rotate(18deg)">
 <img class="doodle" src="img/sparkle.svg" style="right:110px; top:-40px; width:34px">
