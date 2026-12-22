@@ -9,7 +9,7 @@
 
 > **MSc Bioinformatics · 2.2 R & biostatistics** — Six reproducible biostatistics analyses in R, from hypothesis testing to survival models, published as a website.
 
-### 🌐 **[Read the analyses → alba-pintado.github.io/biostats-in-R](https://alba-pintado.github.io/biostats-in-R/)**
+### **[Read the analyses → alba-pintado.github.io/biostats-in-R](https://alba-pintado.github.io/biostats-in-R/)**
 
 <p align="center"><img src="docs/gallery.png" alt="Figures from the analyses" width="100%"></p>
 
