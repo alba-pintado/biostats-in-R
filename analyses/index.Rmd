@@ -1,27 +1,37 @@
 ---
 title: "biostats-in-R"
-subtitle: "Biostatistics and multivariate analysis in R — MSc Bioinformatics · 2.2"
+subtitle: "a lab notebook of biostatistics, one question at a time"
+output:
+  html_document:
+    toc: false
+    code_folding: none
 ---
 
-Six reproducible analyses that cover the **R programming and biostatistics** course of the
-MSc in Bioinformatics and Data Science in Precision Medicine (ISCIII). Each one starts from a biomedical question, checks the assumptions of the method, fits the model and **interprets the result in plain language**.
+<div class="hero">
+<img class="doodle" src="img/dna.svg" style="right:10px; top:-90px; width:70px; transform:rotate(18deg)">
+<img class="doodle" src="img/sparkle.svg" style="right:110px; top:-40px; width:34px">
 
-| # | Analysis | Question | Data |
-|---|---|---|---|
-| 1 | [ANOVA](01-anova.html) | Do insecticides differ in efficacy? | `InsectSprays` (base R) |
-| 2 | [Linear regression](02-linear-regression.html) | What predicts a baby's birth weight? | `MASS::birthwt` |
-| 3 | [Logistic regression](03-logistic-regression.html) | Which clinical variables predict type 2 diabetes? | `MASS::Pima.tr` / `Pima.te` |
-| 4 | [PCA & PLS-DA](04-pca-plsda.html) | Does liver gene expression reflect paracetamol dose? Can expression classify tumours? | `mixOmics::liver.toxicity`, `srbct` |
-| 5 | [Clustering](05-clustering.html) | Do cancer cell lines cluster by tissue of origin? | `ISLR2::NCI60` |
-| 6 | [Survival analysis](06-survival.html) | Do sex and performance status affect lung cancer survival? | `survival::lung` |
+Six reproducible analyses from the **R programming & biostatistics** course of my MSc in Bioinformatics and Data Science in Precision Medicine (ISCIII).
+Each page starts from a real biomedical question, **checks the assumptions** (the step everybody skips), fits the model and ends with a sticky note that says what it all means.
 
-All datasets are **public and ship with R packages**, so every page rebuilds from scratch with
-`Rscript -e 'rmarkdown::render_site("analyses")'`.
-
-<div class="takeaway">
-**Choosing a test.** Two groups → *t*-test (normal) or Wilcoxon. More than two → ANOVA or Kruskal-Wallis.
-Two categorical variables → χ² or Fisher. Two numeric variables → Pearson or Spearman.
-Outcome + several predictors → linear, logistic or Cox regression, depending on the type of outcome.
+<span class="sticker">100 % reproducible</span> <span class="sticker ink">public data only</span> <span class="sticker">R 4.4</span>
 </div>
 
-*Author: Alba Pintado Rodrigo · Biologist (UAM) · MSc in Bioinformatics and Data Science in Precision Medicine (ISCIII)*
+```{=html}
+<div class="cards">
+<a class="card" href="01-anova.html"><img src="img/flask.svg"><span class="num">01</span><h4>ANOVA</h4><p>Which of six insecticides works best?</p><span class="data">InsectSprays</span></a>
+<a class="card" href="02-linear-regression.html"><img src="img/heart.svg"><span class="num">02</span><h4>Linear regression</h4><p>What predicts a baby's birth weight?</p><span class="data">MASS::birthwt</span></a>
+<a class="card" href="03-logistic-regression.html"><img src="img/magnifier.svg"><span class="num">03</span><h4>Logistic regression</h4><p>Can clinical tests predict type 2 diabetes?</p><span class="data">MASS::Pima.tr / Pima.te</span></a>
+<a class="card" href="04-pca-plsda.html"><img src="img/sparkle.svg"><span class="num">04</span><h4>PCA &amp; PLS-DA</h4><p>Thousands of genes, two dimensions, one story.</p><span class="data">mixOmics::liver.toxicity · srbct</span></a>
+<a class="card" href="05-clustering.html"><img src="img/dna.svg"><span class="num">05</span><h4>Clustering</h4><p>Do cancer cell lines group by tissue?</p><span class="data">ISLR2::NCI60</span></a>
+<a class="card" href="06-survival.html"><img src="img/star.svg"><span class="num">06</span><h4>Survival analysis</h4><p>Who lives longer with advanced lung cancer, and why?</p><span class="data">survival::lung</span></a>
+</div>
+```
+
+<div class="takeaway"><img src="img/check.svg"><span class="nl">Cheat sheet: which test do I use?</span>
+Two groups → *t*-test (normal) or Wilcoxon · more than two → ANOVA or Kruskal-Wallis ·
+two categorical variables → χ² or Fisher · two numeric variables → Pearson or Spearman ·
+outcome + several predictors → linear, logistic or Cox regression, depending on the type of outcome.
+</div>
+
+<p class="pen-note"><img src="img/arrow.svg"><span>Rebuild everything with <code>rmarkdown::render_site("analyses")</code>. No downloads needed!</span></p>

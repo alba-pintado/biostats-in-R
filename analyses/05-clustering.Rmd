@@ -9,6 +9,10 @@ source("_common.R"); library(cluster); library(factoextra)
 ## Data
 `ISLR2::NCI60`: expression of **6,830 genes** in **64 cancer cell lines** from the NCI-60 panel (Ross *et al.*, 2000).
 
+<div class="funfact"><img src="img/bulb.svg"><span class="nl">Fun fact</span>The NCI-60 panel was set up by the US National Cancer Institute around 1990 to screen candidate anticancer drugs, and it has been used to test more than 100,000 compounds.</div>
+
+<div class="quiz"><div class="q">Which tissue do you think clusters most cleanly?</div><div class="a">All <b>6 leukaemias</b> end up together in their own cluster, while the breast lines are spread over three clusters.</div></div>
+
 ```{r}
 X <- scale(ISLR2::NCI60$data); labs <- ISLR2::NCI60$labs; sort(table(labs), decreasing = TRUE)
 ```
@@ -19,6 +23,8 @@ hc <- hclust(dist(X), method = "complete")
 fviz_dend(hc, k = 4, cex = .5, k_colors = PAL[1:4], label_cols = NULL, main = "Complete linkage, Euclidean distance") +
   theme(axis.text.y = element_blank())
 ```
+
+<p class="pen-note"><img src="img/arrow.svg"><span>try method = "average" or "ward.D2": the tree changes a lot!</span></p>
 
 ```{r}
 table(cluster = cutree(hc, 4), tissue = labs)[, c("BREAST", "COLON", "LEUKEMIA", "MELANOMA", "NSCLC", "RENAL", "CNS", "OVARIAN")]
@@ -36,7 +42,7 @@ sil <- silhouette(km$cluster, dist(pcs)); round(mean(sil[, "sil_width"]), 2)
 fviz_cluster(km, data = pcs, geom = "point", ellipse.type = "convex", palette = PAL[1:4], main = "k-means (k = 4) on the first 5 PCs")
 ```
 
-<div class="takeaway">
-**Conclusion.** Cell lines only partly cluster by tissue. All **leukaemias** form a cluster of their own, and most **colon** lines group together. Melanoma, renal, NSCLC and ovarian lines fall into one large cluster, and the **breast** lines are spread over three clusters, which reflects their heterogeneity.
+<div class="takeaway"><img src="img/check.svg"><span class="nl">So what?</span>
+ Cell lines only partly cluster by tissue. All **leukaemias** form a cluster of their own, and most **colon** lines group together. Melanoma, renal, NSCLC and ovarian lines fall into one large cluster, and the **breast** lines are spread over three clusters, which reflects their heterogeneity.
 The linkage method changes the tree (complete, average and single give different results), and k-means depends on its initialisation, so it is always run with several starts (`nstart = 50`) and checked with silhouettes.
 </div>

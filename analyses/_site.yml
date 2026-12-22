@@ -24,4 +24,7 @@ output:
     toc_float: true
     code_folding: show
     css: style.css
+    includes:
+      in_header: header.html
+      after_body: footer.html
     df_print: kable

@@ -1,4 +1,6 @@
 site/
 *_files/
 *.html
+!analyses/header.html
+!analyses/footer.html
 .Rhistory

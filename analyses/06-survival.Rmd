@@ -10,6 +10,10 @@ source("_common.R"); library(survival); library(survminer)
 `survival::lung`: **228 patients** with advanced lung cancer from the North Central Cancer Treatment Group (Loprinzi *et al.*, 1994).
 `time` = days, `status` = 2 if the patient died (otherwise censored), `ph.ecog` = ECOG performance status (0 = asymptomatic … 3 = bedridden > 50 % of the day).
 
+<div class="funfact"><img src="img/bulb.svg"><span class="nl">Fun fact</span>Kaplan and Meier wrote their estimator separately and then combined their manuscripts into one 1958 paper, which became one of the most cited papers in statistics.</div>
+
+<div class="quiz"><div class="q">Guess the median survival for men and for women.</div><div class="a">About <b>270 days</b> for men and <b>426 days</b> for women in this cohort.</div></div>
+
 ```{r}
 d <- survival::lung |> mutate(status = status - 1, sex = factor(sex, 1:2, c("Male", "Female")),
                               ecog = factor(ifelse(ph.ecog >= 2, "2+", ph.ecog))) |> filter(!is.na(ecog))
@@ -32,12 +36,14 @@ cox.zph(cox)
 ```
 `cox.zph` tests the **proportional hazards** assumption. Non-significant *p*-values mean that it holds.
 
+<p class="pen-note"><img src="img/arrow.svg"><span>censored ≠ missing! Censored patients tell us they survived <i>at least</i> that long.</span></p>
+
 ```{r fig.height=3.5}
 ggforest(cox, data = d)
 ```
 
-<div class="takeaway">
-**Conclusion.** Median survival is `r round(summary(km)$table["sex=Male", "median"])` days in men and
+<div class="takeaway"><img src="img/heart.svg"><span class="nl">So what?</span>
+ Median survival is `r round(summary(km)$table["sex=Male", "median"])` days in men and
 `r round(summary(km)$table["sex=Female", "median"])` days in women (log-rank test above).
 Adjusting for age and performance status, **women have a `r round(100 * (1 - exp(coef(cox)["sexFemale"])))` % lower hazard of death**
 (HR = `r round(exp(coef(cox)["sexFemale"]), 2)`), and an **ECOG of 2 or more** multiplies the hazard by about `r round(exp(coef(cox)["ecog2+"]), 1)` compared with asymptomatic patients.

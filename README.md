@@ -39,9 +39,11 @@ Rscript -e 'rmarkdown::render_site("analyses")'    # → site/index.html
 ```
 Every push re-renders the site with GitHub Actions and publishes it to GitHub Pages.
 
+The site has a *lab-notebook* look: handwritten pen notes, sticky-note fun facts, "guess first" quiz cards, interactive **plotly** charts and hand-drawn doodles. Fonts (Fraunces, Inter, Caveat, JetBrains Mono) are self-hosted from [Fontsource](https://fontsource.org) under the SIL Open Font License.
+
 ## Repository layout
 ```
-├── analyses/          one R Markdown file per analysis + _site.yml, _common.R, style.css
+├── analyses/          one R Markdown file per analysis + _site.yml, _common.R, style.css, img/ (doodles), fonts/
 ├── environment.yml    pinned conda environment (R 4.4, mixOmics, survival…)
 ├── docs/              figures for this README
 └── .github/workflows/ render the site and deploy to GitHub Pages

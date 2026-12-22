@@ -9,6 +9,10 @@ source("_common.R"); library(car); library(emmeans)
 ## Question and data
 `InsectSprays` (Beall, 1942) records the number of insects counted in **72 agricultural plots** treated with six sprays (A-F), 12 plots each. Fewer insects means a more effective spray.
 
+<div class="funfact"><img src="img/bulb.svg"><span class="nl">Fun fact</span>ANOVA was invented by <b>Ronald Fisher</b> in the 1920s at Rothamsted, an agricultural research station, to compare crop yields. Insect sprays are exactly the kind of field experiment it was born for.</div>
+
+<div class="quiz"><div class="q">Looking only at the boxplot, which spray would you buy?</div><div class="a">Spray <b>C</b>. Its mean is about 2 insects per plot, versus 15-17 for A, B and F.</div></div>
+
 ```{r}
 d <- InsectSprays
 d |> group_by(spray) |> summarise(n = n(), mean = mean(count), sd = sd(count))
@@ -29,6 +33,8 @@ shapiro.test(residuals(fit_raw))
 ```
 
 Counts with very different group means rarely have equal variances, and here the Levene test rejects homogeneity. A **square-root transformation** (the usual fix for count data) stabilises the variance:
+
+<p class="pen-note"><img src="img/arrow.svg"><span>count data: the variance grows with the mean, so a √ or log transformation usually helps!</span></p>
 
 ```{r}
 d$sqrt_count <- sqrt(d$count)
@@ -57,8 +63,8 @@ plot(em, comparisons = TRUE) + labs(x = "Estimated mean √count", y = "Spray")
 kruskal.test(count ~ spray, data = d)
 ```
 
-<div class="takeaway">
-**Conclusion.** The sprays clearly differ in efficacy (ANOVA on √count, *p* `r fmt_p(summary(fit)[[1]][["Pr(>F)"]][1])`; Kruskal-Wallis agrees).
+<div class="takeaway"><img src="img/check.svg"><span class="nl">So what?</span>
+ The sprays clearly differ in efficacy (ANOVA on √count, *p* `r fmt_p(summary(fit)[[1]][["Pr(>F)"]][1])`; Kruskal-Wallis agrees).
 They split into two groups: **C, D and E** leave far fewer insects than **A, B and F**, with no meaningful differences within each group.
 **Spray C** has the lowest counts, so it would be the first choice.
 </div>

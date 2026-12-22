@@ -9,6 +9,10 @@ source("_common.R"); suppressPackageStartupMessages(library(mixOmics))
 ## PCA · liver toxicity
 `liver.toxicity` (Bushel *et al.*, 2007): expression of **3,116 genes** in the livers of **64 rats** exposed to four doses of paracetamol and sacrificed at four time points.
 
+<div class="funfact"><img src="img/bulb.svg"><span class="nl">Fun fact</span>PCA was described by <b>Karl Pearson</b> in 1901 as finding &ldquo;lines and planes of closest fit&rdquo;, and <b>Harold Hotelling</b> gave it its modern name in 1933, long before anyone measured 3,000 genes at once.</div>
+
+<div class="quiz"><div class="q">Can gene expression tell four childhood tumours apart? Guess the error rate.</div><div class="a">About <b>4 %</b> balanced error in 5-fold cross-validation, with only 63 tumours and 2,308 genes.</div></div>
+
 ```{r}
 data(liver.toxicity); X <- liver.toxicity$gene; dose <- factor(liver.toxicity$treatment$Dose.Group)
 pca <- prcomp(X, center = TRUE, scale. = FALSE)
@@ -16,16 +20,22 @@ var_exp <- 100 * pca$sdev^2 / sum(pca$sdev^2); round(var_exp[1:5], 1)
 ```
 
 ```{r fig.height=3.8}
-scores <- data.frame(pca$x[, 1:2], dose = dose)
-ggplot(scores, aes(PC1, PC2, colour = dose)) + geom_point(size = 2.5) + stat_ellipse(linetype = 2) +
-  labs(x = sprintf("PC1 (%.0f%%)", var_exp[1]), y = sprintf("PC2 (%.0f%%)", var_exp[2]), colour = "Dose (mg/kg)",
-       title = "PCA of liver gene expression")
+scores <- data.frame(pca$x[, 1:2], dose = dose, time = paste(liver.toxicity$treatment$Time.Group, "h"),
+                     rat = liver.toxicity$treatment$Animal.Number)
+g <- ggplot(scores, aes(PC1, PC2, colour = dose, text = paste0("rat ", rat, "<br>dose ", dose, " mg/kg<br>", time))) +
+  geom_point(size = 2.5) + labs(x = sprintf("PC1 (%.0f%%)", var_exp[1]), y = sprintf("PC2 (%.0f%%)", var_exp[2]),
+                                colour = "Dose (mg/kg)", title = "PCA of liver gene expression · hover me!")
+plotly::ggplotly(g, tooltip = "text")
 ```
 PCA does not use the dose labels: if the groups separate, dose is a major source of variation. The two highest doses (1,500 and 2,000 mg/kg) move away from the low doses along PC1.
+
+<p class="pen-note"><img src="img/arrow.svg"><span>unsupervised = no labels used. If groups still appear, the signal is strong!</span></p>
 
 ## PLS-DA · small round blue cell tumours
 `srbct` (Khan *et al.*, 2001): **2,308 genes** in **63 tumours** of four childhood cancers (Ewing sarcoma, Burkitt lymphoma, neuroblastoma and rhabdomyosarcoma).
 PLS-DA is **supervised**: it looks for components that separate the known classes.
+
+<p class="pen-note"><img src="img/arrow.svg"><span>with p ≫ n, a supervised model can separate <i>anything</i> on the training data. Always cross-validate!</span></p>
 
 ```{r}
 data(srbct); Xs <- srbct$gene; Y <- srbct$class; table(Y)
@@ -36,8 +46,9 @@ err <- perf_pls$error.rate$BER[, "max.dist"]; round(err, 3)
 
 ```{r fig.height=3.8}
 sc <- data.frame(plsda$variates$X[, 1:2], class = Y)
-ggplot(sc, aes(comp1, comp2, colour = class)) + geom_point(size = 2.5) + stat_ellipse(linetype = 2) +
-  labs(x = "Component 1", y = "Component 2", colour = "Tumour", title = "PLS-DA of SRBCT tumours")
+g <- ggplot(sc, aes(comp1, comp2, colour = class)) + geom_point(size = 2.5) + stat_ellipse(linetype = 2) +
+  labs(x = "Component 1", y = "Component 2", colour = "Tumour", title = "PLS-DA of SRBCT tumours · zoom and click the legend")
+plotly::ggplotly(g)
 ```
 
 ```{r}
@@ -45,8 +56,8 @@ splsda <- splsda(Xs, Y, ncomp = 2, keepX = c(25, 25))
 top <- selectVar(splsda, comp = 1)$name[1:10]; top
 ```
 
-<div class="takeaway">
-**Conclusion.** In the liver data, unsupervised PCA already recovers the **dose effect**.
+<div class="takeaway"><img src="img/star.svg"><span class="nl">So what?</span>
+ In the liver data, unsupervised PCA already recovers the **dose effect**.
 In the SRBCT data, a 3-component PLS-DA separates the four tumour types with a cross-validated balanced error rate of
 **`r round(100 * min(err))` %**, and a sparse version needs only **25 genes per component**.
 Supervised models can overfit with p ≫ n, so their error must always be estimated by **cross-validation**, never on the training data.

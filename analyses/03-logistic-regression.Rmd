@@ -10,6 +10,10 @@ source("_common.R")
 `MASS::Pima.tr` and `Pima.te` describe women of Pima heritage aged ≥ 21 years tested for type 2 diabetes (WHO criteria),
 already split into **training (n = 200)** and **test (n = 332)** sets.
 
+<div class="funfact"><img src="img/bulb.svg"><span class="nl">Fun fact</span>The logistic curve was first proposed by <b>Pierre-François Verhulst</b> in 1838 to describe population growth, a century before it was used to model diseases.</div>
+
+<div class="quiz"><div class="q">Will the model work on women it has never seen? Guess the AUC (0.5 = coin flip, 1 = perfect).</div><div class="a">The AUC is <b>0.87</b>: pick a random woman with diabetes and one without, and the model ranks the diabetic one higher 87 % of the time.</div></div>
+
 ```{r}
 tr <- MASS::Pima.tr; te <- MASS::Pima.te
 table(train = tr$type); table(test = te$type)
@@ -22,6 +26,8 @@ step_fit <- step(fit, trace = 0)               # AIC-based selection
 tidy(step_fit, exponentiate = TRUE, conf.int = TRUE) |> mutate(across(where(is.numeric), \(x) signif(x, 3)))
 ```
 Coefficients are shown as **odds ratios (OR)**: values > 1 increase the odds of diabetes for each unit increase of the variable.
+
+<p class="pen-note"><img src="img/arrow.svg"><span>OR ≠ probability! An OR of 1.03 per mg/dL adds up fast over a 50 mg/dL difference.</span></p>
 
 ## Performance on the independent test set
 ```{r}
@@ -40,8 +46,8 @@ ggplot(roc, aes(fpr, tpr)) + geom_abline(lty = 2, colour = "grey60") + geom_path
   labs(x = "1 − specificity", y = "Sensitivity", title = sprintf("ROC curve · AUC = %.2f", auc))
 ```
 
-<div class="takeaway">
-**Conclusion.** AIC selection keeps the **number of pregnancies**, plasma **glucose**, **BMI**, the **diabetes pedigree function** and **age**, and drops blood pressure and skinfold thickness.
+<div class="takeaway"><img src="img/check.svg"><span class="nl">So what?</span>
+ AIC selection keeps the **number of pregnancies**, plasma **glucose**, **BMI**, the **diabetes pedigree function** and **age**, and drops blood pressure and skinfold thickness.
 Each extra mg/dL of glucose multiplies the odds of diabetes by about `r round(exp(coef(step_fit)["glu"]), 3)`
 (≈ ×`r round(exp(10 * coef(step_fit)["glu"]), 2)` per 10 mg/dL). On unseen women the model reaches an **AUC of `r round(auc, 2)`**.
 With the default 0.5 cut-off, sensitivity (`r round(sens, 2)`) is lower than specificity (`r round(spec, 2)`).

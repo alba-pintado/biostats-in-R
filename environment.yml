@@ -16,4 +16,5 @@ dependencies:
   - r-cluster
   - r-islr2
   - r-patchwork
+  - r-plotly
   - bioconductor-mixomics
