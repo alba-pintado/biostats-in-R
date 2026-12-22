@@ -1,0 +1,64 @@
+---
+title: "1 · One-way ANOVA"
+subtitle: "Do six insecticides kill the same number of insects?"
+---
+```{r setup, include=FALSE}
+source("_common.R"); library(car); library(emmeans)
+```
+
+## Question and data
+`InsectSprays` (Beall, 1942) records the number of insects counted in **72 agricultural plots** treated with six sprays (A-F), 12 plots each. Fewer insects means a more effective spray.
+
+```{r}
+d <- InsectSprays
+d |> group_by(spray) |> summarise(n = n(), mean = mean(count), sd = sd(count))
+```
+
+```{r fig.height=3.5}
+ggplot(d, aes(spray, count, fill = spray)) + geom_boxplot(alpha = .6, outlier.shape = NA, show.legend = FALSE) +
+  geom_jitter(width = .15, size = 1.6, colour = DEEP) + labs(x = "Spray", y = "Insect count", title = "Insect counts per spray")
+```
+
+## Assumptions
+ANOVA assumes independent observations, normal residuals and **equal variances**.
+
+```{r}
+fit_raw <- aov(count ~ spray, data = d)
+leveneTest(count ~ spray, data = d)
+shapiro.test(residuals(fit_raw))
+```
+
+Counts with very different group means rarely have equal variances, and here the Levene test rejects homogeneity. A **square-root transformation** (the usual fix for count data) stabilises the variance:
+
+```{r}
+d$sqrt_count <- sqrt(d$count)
+leveneTest(sqrt_count ~ spray, data = d)
+fit <- aov(sqrt_count ~ spray, data = d)
+shapiro.test(residuals(fit))
+```
+
+## Model
+```{r}
+summary(fit)
+eta2 <- with(summary(fit)[[1]], `Sum Sq`[1] / sum(`Sum Sq`))
+```
+The spray explains **`r round(100 * eta2)` %** of the variance in √count (η² = `r round(eta2, 2)`).
+
+## Which sprays differ? Post-hoc comparisons
+```{r fig.height=3.2}
+em <- emmeans(fit, ~ spray)
+pairs(em, adjust = "tukey") |> as.data.frame() |> filter(p.value < 0.05) |> select(contrast, estimate, p.value) |>
+  mutate(p.value = fmt_p(p.value))
+plot(em, comparisons = TRUE) + labs(x = "Estimated mean √count", y = "Spray")
+```
+
+## Non-parametric check
+```{r}
+kruskal.test(count ~ spray, data = d)
+```
+
+<div class="takeaway">
+**Conclusion.** The sprays clearly differ in efficacy (ANOVA on √count, *p* `r fmt_p(summary(fit)[[1]][["Pr(>F)"]][1])`; Kruskal-Wallis agrees).
+They split into two groups: **C, D and E** leave far fewer insects than **A, B and F**, with no meaningful differences within each group.
+**Spray C** has the lowest counts, so it would be the first choice.
+</div>

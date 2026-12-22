@@ -1,0 +1,49 @@
+---
+title: "3 · Logistic regression"
+subtitle: "Which clinical variables predict type 2 diabetes in Pima women?"
+---
+```{r setup, include=FALSE}
+source("_common.R")
+```
+
+## Question and data
+`MASS::Pima.tr` and `Pima.te` describe women of Pima heritage aged ≥ 21 years tested for type 2 diabetes (WHO criteria),
+already split into **training (n = 200)** and **test (n = 332)** sets.
+
+```{r}
+tr <- MASS::Pima.tr; te <- MASS::Pima.te
+table(train = tr$type); table(test = te$type)
+```
+
+## Model
+```{r}
+fit <- glm(type ~ npreg + glu + bp + skin + bmi + ped + age, data = tr, family = binomial)
+step_fit <- step(fit, trace = 0)               # AIC-based selection
+tidy(step_fit, exponentiate = TRUE, conf.int = TRUE) |> mutate(across(where(is.numeric), \(x) signif(x, 3)))
+```
+Coefficients are shown as **odds ratios (OR)**: values > 1 increase the odds of diabetes for each unit increase of the variable.
+
+## Performance on the independent test set
+```{r}
+p <- predict(step_fit, te, type = "response"); pred <- factor(ifelse(p > .5, "Yes", "No"), c("No", "Yes"))
+cm <- table(predicted = pred, observed = te$type); cm
+acc <- sum(diag(cm)) / sum(cm); sens <- cm["Yes", "Yes"] / sum(cm[, "Yes"]); spec <- cm["No", "No"] / sum(cm[, "No"])
+# AUC with the Mann-Whitney formulation (no extra packages)
+r <- rank(p); n1 <- sum(te$type == "Yes"); n0 <- sum(te$type == "No")
+auc <- (sum(r[te$type == "Yes"]) - n1 * (n1 + 1) / 2) / (n1 * n0)
+round(c(accuracy = acc, sensitivity = sens, specificity = spec, AUC = auc), 3)
+```
+
+```{r fig.height=3.6, fig.width=4.6}
+roc <- do.call(rbind, lapply(sort(unique(c(0, p, 1))), \(t) data.frame(fpr = mean(p[te$type == "No"] >= t), tpr = mean(p[te$type == "Yes"] >= t))))
+ggplot(roc, aes(fpr, tpr)) + geom_abline(lty = 2, colour = "grey60") + geom_path(colour = PINK, linewidth = 1.2) + coord_equal() +
+  labs(x = "1 − specificity", y = "Sensitivity", title = sprintf("ROC curve · AUC = %.2f", auc))
+```
+
+<div class="takeaway">
+**Conclusion.** AIC selection keeps the **number of pregnancies**, plasma **glucose**, **BMI**, the **diabetes pedigree function** and **age**, and drops blood pressure and skinfold thickness.
+Each extra mg/dL of glucose multiplies the odds of diabetes by about `r round(exp(coef(step_fit)["glu"]), 3)`
+(≈ ×`r round(exp(10 * coef(step_fit)["glu"]), 2)` per 10 mg/dL). On unseen women the model reaches an **AUC of `r round(auc, 2)`**.
+With the default 0.5 cut-off, sensitivity (`r round(sens, 2)`) is lower than specificity (`r round(spec, 2)`).
+For screening, a lower threshold would miss fewer cases.
+</div>

@@ -1,0 +1,42 @@
+---
+title: "5 · Clustering"
+subtitle: "Do cancer cell lines group by their tissue of origin?"
+---
+```{r setup, include=FALSE}
+source("_common.R"); library(cluster); library(factoextra)
+```
+
+## Data
+`ISLR2::NCI60`: expression of **6,830 genes** in **64 cancer cell lines** from the NCI-60 panel (Ross *et al.*, 2000).
+
+```{r}
+X <- scale(ISLR2::NCI60$data); labs <- ISLR2::NCI60$labs; sort(table(labs), decreasing = TRUE)
+```
+
+## Hierarchical clustering
+```{r fig.height=4.5, fig.width=9}
+hc <- hclust(dist(X), method = "complete")
+fviz_dend(hc, k = 4, cex = .5, k_colors = PAL[1:4], label_cols = NULL, main = "Complete linkage, Euclidean distance") +
+  theme(axis.text.y = element_blank())
+```
+
+```{r}
+table(cluster = cutree(hc, 4), tissue = labs)[, c("BREAST", "COLON", "LEUKEMIA", "MELANOMA", "NSCLC", "RENAL", "CNS", "OVARIAN")]
+```
+
+## k-means on principal components
+```{r fig.height=3.6}
+pcs <- prcomp(X)$x[, 1:5]
+set.seed(1); fviz_nbclust(pcs, kmeans, method = "silhouette", k.max = 8, linecolor = PINK) + labs(title = "Average silhouette width")
+set.seed(1); km <- kmeans(pcs, centers = 4, nstart = 50)
+sil <- silhouette(km$cluster, dist(pcs)); round(mean(sil[, "sil_width"]), 2)
+```
+
+```{r fig.height=4}
+fviz_cluster(km, data = pcs, geom = "point", ellipse.type = "convex", palette = PAL[1:4], main = "k-means (k = 4) on the first 5 PCs")
+```
+
+<div class="takeaway">
+**Conclusion.** Cell lines only partly cluster by tissue. All **leukaemias** form a cluster of their own, and most **colon** lines group together. Melanoma, renal, NSCLC and ovarian lines fall into one large cluster, and the **breast** lines are spread over three clusters, which reflects their heterogeneity.
+The linkage method changes the tree (complete, average and single give different results), and k-means depends on its initialisation, so it is always run with several starts (`nstart = 50`) and checked with silhouettes.
+</div>

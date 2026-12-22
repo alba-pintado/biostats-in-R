@@ -1,0 +1,19 @@
+name: biostats-in-R
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base=4.4
+  - r-rmarkdown
+  - r-knitr
+  - r-ggplot2
+  - r-dplyr
+  - r-tidyr
+  - r-broom
+  - r-car
+  - r-emmeans
+  - r-survival
+  - r-survminer
+  - r-factoextra
+  - r-cluster
+  - r-islr2
+  - r-patchwork
+  - bioconductor-mixomics

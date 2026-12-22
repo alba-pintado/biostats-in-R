@@ -1,0 +1,44 @@
+---
+title: "2 · Multiple linear regression"
+subtitle: "Which maternal factors are associated with a baby's birth weight?"
+---
+```{r setup, include=FALSE}
+source("_common.R"); library(car); library(patchwork)
+```
+
+## Question and data
+`MASS::birthwt` contains **189 births** at Baystate Medical Center (Springfield, MA, 1986; Hosmer & Lemeshow). Outcome: birth weight `bwt` (g).
+
+```{r}
+d <- MASS::birthwt |>
+  mutate(race = factor(race, 1:3, c("White", "Black", "Other")), smoke = factor(smoke, 0:1, c("No", "Yes")),
+         ht = factor(ht, 0:1, c("No", "Yes")), ui = factor(ui, 0:1, c("No", "Yes")), lwt_kg = lwt * 0.4536)
+summary(d[, c("bwt", "age", "lwt_kg", "race", "smoke", "ht", "ui")])
+```
+
+```{r fig.height=3.2}
+(ggplot(d, aes(smoke, bwt, fill = smoke)) + geom_boxplot(alpha = .6, show.legend = FALSE) + labs(x = "Smoker", y = "Birth weight (g)")) +
+(ggplot(d, aes(lwt_kg, bwt)) + geom_point(colour = DEEP, alpha = .6) + geom_smooth(method = "lm", colour = PINK) + labs(x = "Mother's weight (kg)", y = NULL))
+```
+
+## Model
+```{r}
+fit <- lm(bwt ~ age + lwt_kg + race + smoke + ht + ui, data = d)
+tidy(fit, conf.int = TRUE) |> mutate(across(where(is.numeric), \(x) round(x, 1)), p.value = fmt_p(tidy(fit)$p.value))
+glance(fit) |> select(r.squared, adj.r.squared, sigma, p.value)
+```
+
+## Diagnostics
+```{r fig.height=5}
+par(mfrow = c(2, 2), mar = c(4, 4, 2, 1)); plot(fit, col = DEEP, pch = 16, cex = .7)
+vif(fit)
+```
+The residuals are roughly normal and homoscedastic, and all VIFs are close to 1 (no collinearity).
+
+<div class="takeaway">
+**Conclusion.** Holding the other factors fixed, babies of **smoking mothers** weigh about
+`r abs(round(coef(fit)["smokeYes"]))` g less, and **maternal hypertension** (`r round(coef(fit)["htYes"])` g) and
+**uterine irritability** (`r round(coef(fit)["uiYes"])` g) are also associated with lower weight.
+Each extra kg of maternal weight adds about `r round(coef(fit)["lwt_kg"], 1)` g. The model explains only
+`r round(100 * summary(fit)$r.squared)` % of the variability (R²): birth weight depends on much more than these variables.
+</div>

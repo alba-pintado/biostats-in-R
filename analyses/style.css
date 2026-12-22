@@ -1,0 +1,10 @@
+:root { --pink:#EC6C97; --deep:#7A2048; }
+.navbar-default { background-color: var(--deep); border: none; }
+.navbar-default .navbar-brand, .navbar-default .navbar-nav > li > a { color:#fff !important; }
+h1.title { color: var(--deep); font-weight: 700; }
+h2 { color: #C2185B; border-bottom: 1px solid #F3BBCF; padding-bottom: 4px; }
+h3 { color: var(--deep); }
+a { color: #C2185B; }
+.list-group-item.active, .list-group-item.active:hover { background-color: var(--pink); border-color: var(--pink); }
+.takeaway { background:#FFF4F8; border-left:5px solid var(--pink); padding:10px 14px; border-radius:6px; margin:14px 0; }
+pre { border-left: 4px solid var(--pink); }

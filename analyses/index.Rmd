@@ -1,0 +1,27 @@
+---
+title: "biostats-in-R"
+subtitle: "Biostatistics and multivariate analysis in R — MSc Bioinformatics · 2.2"
+---
+
+Six reproducible analyses that cover the **R programming and biostatistics** course of the
+MSc in Bioinformatics and Data Science in Precision Medicine (ISCIII). Each one starts from a biomedical question, checks the assumptions of the method, fits the model and **interprets the result in plain language**.
+
+| # | Analysis | Question | Data |
+|---|---|---|---|
+| 1 | [ANOVA](01-anova.html) | Do insecticides differ in efficacy? | `InsectSprays` (base R) |
+| 2 | [Linear regression](02-linear-regression.html) | What predicts a baby's birth weight? | `MASS::birthwt` |
+| 3 | [Logistic regression](03-logistic-regression.html) | Which clinical variables predict type 2 diabetes? | `MASS::Pima.tr` / `Pima.te` |
+| 4 | [PCA & PLS-DA](04-pca-plsda.html) | Does liver gene expression reflect paracetamol dose? Can expression classify tumours? | `mixOmics::liver.toxicity`, `srbct` |
+| 5 | [Clustering](05-clustering.html) | Do cancer cell lines cluster by tissue of origin? | `ISLR2::NCI60` |
+| 6 | [Survival analysis](06-survival.html) | Do sex and performance status affect lung cancer survival? | `survival::lung` |
+
+All datasets are **public and ship with R packages**, so every page rebuilds from scratch with
+`Rscript -e 'rmarkdown::render_site("analyses")'`.
+
+<div class="takeaway">
+**Choosing a test.** Two groups → *t*-test (normal) or Wilcoxon. More than two → ANOVA or Kruskal-Wallis.
+Two categorical variables → χ² or Fisher. Two numeric variables → Pearson or Spearman.
+Outcome + several predictors → linear, logistic or Cox regression, depending on the type of outcome.
+</div>
+
+*Author: Alba Pintado Rodrigo · Biologist (UAM) · MSc in Bioinformatics and Data Science in Precision Medicine (ISCIII)*

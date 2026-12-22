@@ -1,0 +1,53 @@
+---
+title: "4 · PCA and PLS-DA"
+subtitle: "Unsupervised and supervised views of high-dimensional gene expression"
+---
+```{r setup, include=FALSE}
+source("_common.R"); suppressPackageStartupMessages(library(mixOmics))
+```
+
+## PCA · liver toxicity
+`liver.toxicity` (Bushel *et al.*, 2007): expression of **3,116 genes** in the livers of **64 rats** exposed to four doses of paracetamol and sacrificed at four time points.
+
+```{r}
+data(liver.toxicity); X <- liver.toxicity$gene; dose <- factor(liver.toxicity$treatment$Dose.Group)
+pca <- prcomp(X, center = TRUE, scale. = FALSE)
+var_exp <- 100 * pca$sdev^2 / sum(pca$sdev^2); round(var_exp[1:5], 1)
+```
+
+```{r fig.height=3.8}
+scores <- data.frame(pca$x[, 1:2], dose = dose)
+ggplot(scores, aes(PC1, PC2, colour = dose)) + geom_point(size = 2.5) + stat_ellipse(linetype = 2) +
+  labs(x = sprintf("PC1 (%.0f%%)", var_exp[1]), y = sprintf("PC2 (%.0f%%)", var_exp[2]), colour = "Dose (mg/kg)",
+       title = "PCA of liver gene expression")
+```
+PCA does not use the dose labels: if the groups separate, dose is a major source of variation. The two highest doses (1,500 and 2,000 mg/kg) move away from the low doses along PC1.
+
+## PLS-DA · small round blue cell tumours
+`srbct` (Khan *et al.*, 2001): **2,308 genes** in **63 tumours** of four childhood cancers (Ewing sarcoma, Burkitt lymphoma, neuroblastoma and rhabdomyosarcoma).
+PLS-DA is **supervised**: it looks for components that separate the known classes.
+
+```{r}
+data(srbct); Xs <- srbct$gene; Y <- srbct$class; table(Y)
+plsda <- plsda(Xs, Y, ncomp = 3)
+set.seed(42); perf_pls <- perf(plsda, validation = "Mfold", folds = 5, nrepeat = 10, progressBar = FALSE)
+err <- perf_pls$error.rate$BER[, "max.dist"]; round(err, 3)
+```
+
+```{r fig.height=3.8}
+sc <- data.frame(plsda$variates$X[, 1:2], class = Y)
+ggplot(sc, aes(comp1, comp2, colour = class)) + geom_point(size = 2.5) + stat_ellipse(linetype = 2) +
+  labs(x = "Component 1", y = "Component 2", colour = "Tumour", title = "PLS-DA of SRBCT tumours")
+```
+
+```{r}
+splsda <- splsda(Xs, Y, ncomp = 2, keepX = c(25, 25))
+top <- selectVar(splsda, comp = 1)$name[1:10]; top
+```
+
+<div class="takeaway">
+**Conclusion.** In the liver data, unsupervised PCA already recovers the **dose effect**.
+In the SRBCT data, a 3-component PLS-DA separates the four tumour types with a cross-validated balanced error rate of
+**`r round(100 * min(err))` %**, and a sparse version needs only **25 genes per component**.
+Supervised models can overfit with p ≫ n, so their error must always be estimated by **cross-validation**, never on the training data.
+</div>

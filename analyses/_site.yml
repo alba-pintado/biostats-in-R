@@ -1,0 +1,27 @@
+name: "biostats-in-R"
+output_dir: "../site"
+navbar:
+  title: "biostats-in-R"
+  left:
+    - text: "Home"
+      href: index.html
+    - text: "Analyses"
+      menu:
+        - {text: "1 · ANOVA", href: 01-anova.html}
+        - {text: "2 · Linear regression", href: 02-linear-regression.html}
+        - {text: "3 · Logistic regression", href: 03-logistic-regression.html}
+        - {text: "4 · PCA & PLS-DA", href: 04-pca-plsda.html}
+        - {text: "5 · Clustering", href: 05-clustering.html}
+        - {text: "6 · Survival analysis", href: 06-survival.html}
+  right:
+    - icon: fa-github
+      href: https://github.com/alba-pintado/biostats-in-R
+output:
+  html_document:
+    theme: flatly
+    highlight: tango
+    toc: true
+    toc_float: true
+    code_folding: show
+    css: style.css
+    df_print: kable
